@@ -30,18 +30,28 @@
     var text = src.tagName === "PRE" ? src.textContent : (src.querySelector("pre") || src).textContent;
     if (text === "(empty)") text = "";
     var label = b.getAttribute("data-label") || "Copy prompt";
-    var done = function () {
-      b.classList.add("done"); b.textContent = "Copied";
-      setTimeout(function () { b.classList.remove("done"); b.textContent = label; }, 1600);
+    var flash = function (msg, ok) {
+      b.classList.toggle("done", ok); b.textContent = msg;
+      setTimeout(function () { b.classList.remove("done"); b.textContent = label; }, ok ? 1600 : 3200);
     };
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, done);
-    else {
-      var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
-      try { document.execCommand("copy"); } catch (x) {}
-      t.remove(); done();
-    }
     var kind = b.getAttribute("data-kind") || "prompt";
-    track("tool_used", { action: "copy_" + kind, mode: b.getAttribute("data-mode") || "",
-      example: b.getAttribute("data-example") || "custom" });
+    var ok = function () {
+      flash("Copied", true);
+      track("tool_used", { action: "copy_" + kind, mode: b.getAttribute("data-mode") || "", example: b.getAttribute("data-example") || "custom" });
+    };
+    var fail = function () {
+      // copying was blocked: select the text so the visitor can press Ctrl/Cmd+C, and say so
+      try { var rg = document.createRange(); rg.selectNodeContents(src.tagName === "PRE" ? src : (src.querySelector("pre") || src)); var sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); } catch (x) {}
+      flash("Press Ctrl+C to copy", false);
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok, fail);
+    else {
+      var t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(t); t.select();
+      var done = false;
+      try { done = document.execCommand("copy"); } catch (x) {}
+      t.remove();
+      if (done) ok(); else fail();
+    }
   });
 })();

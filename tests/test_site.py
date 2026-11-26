@@ -116,6 +116,7 @@ EDGE = [
     "soft window light from the left, soft window light from the left, soft window light from the left again",
     "Remove the man in the background and keep the face exactly the same, same framing, no halos",
     "Make the skin smooth and flawless and enhance it, regenerate the face, beautiful, stunning",
+    "Portrait of a woman by a window, 85mm, soft light. " + " ".join("detail%d" % i for i in range(450)),
     "", "   ", "Ultra-realistic 8K hyper-detailed beautiful stunning flawless perfect skin, nice lighting, good vibes, amazing, shot on Kodak Portra 400 at golden hour",
 ]
 

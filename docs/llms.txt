@@ -1,10 +1,10 @@
 # no-plastic: AI image prompt checker (UniqAI, open source)
 
-> Free in-browser checker that scores an AI image prompt from 0 to 100 against an anti-plastic checklist, names the words that cause plastic skin and writes a rewrite skeleton. 9 before and after examples scored by the same linter. Prompts never leave the browser. Code MIT. Curated by Vlad Yasinski (https://www.linkedin.com/in/vlad-yasinski-ua5er/).
+> Free in-browser checker that scores an AI image prompt from 0 to 100 against an anti-plastic checklist, names the words that cause plastic skin and writes a rewrite skeleton. 9 before and after examples scored by the same checker. Prompts never leave the browser. Code MIT. Curated by Vlad Yasinski (https://www.linkedin.com/in/vlad-yasinski-ua5er/).
 
 ## Pages
 
-- [Prompt linter](https://uniqaiapp.github.io/no-plastic/): paste a prompt, get a score, the flagged words and a rewrite skeleton
+- [Prompt checker](https://uniqaiapp.github.io/no-plastic/): paste a prompt, get a score, the flagged words and a rewrite skeleton
 - [Examples](https://uniqaiapp.github.io/no-plastic/examples/): 9 before and after prompts
 - [AI tells checklist](https://uniqaiapp.github.io/no-plastic/checklist/): what makes an AI image look fake and the prompt line that fixes each tell
 - [Model notes](https://uniqaiapp.github.io/no-plastic/models/): Flux, Nano Banana, Midjourney and SDXL delivery notes
@@ -20,6 +20,12 @@
 - [Remove a person](https://uniqaiapp.github.io/no-plastic/examples/edit-remove-stranger/): edit, score 5 to 100
 - [Enhance a photo](https://uniqaiapp.github.io/no-plastic/examples/edit-enhance/): edit, score 7 to 100
 - [Selfie to headshot](https://uniqaiapp.github.io/no-plastic/examples/edit-selfie-to-headshot/): edit, score 15 to 100
+
+## Notes
+
+- The score is rule-based (word and pattern matching, no AI model). It tests the prompt, not the finished image.
+- Written for Flux, Nano Banana, Midjourney and SDXL prompts. UniqAI itself runs Nano Banana for images.
+- Prompt text stays in the browser; only anonymous page views, clicks and scores are counted.
 
 ## Source
 

@@ -181,10 +181,10 @@
     var by = {};
     r.coverage.forEach(function (c) { by[c.id] = c; });
     var gen = r.mode === "generate", fields = gen ? D.brief : D.editBrief;
-    var lines = [gen ? "# Photographic brief (fill every '?')" : "# Edit brief (fill every '?')", ""];
+    var lines = [gen ? "# Photographic brief (replace each [add: ...] note)" : "# Edit brief (replace each [add: ...] note)", ""];
     fields.forEach(function (f) {
       var c = by[f[0]];
-      lines.push(pad(f[1] + ":", 16) + " " + (c.ok ? c.matches.join("; ") : "?  <- " + c.advice));
+      lines.push(pad(f[1] + ":", 18) + " " + (c.ok ? c.matches.join("; ") : "[" + D.ui.add + c.advice + "]"));
     });
     lines.push("");
     lines.push(gen ? D.briefTail : D.editTail + " " + D.editClose);
@@ -198,12 +198,12 @@
     var info = (mode === "edit" && hasOwn(D.infoEdit, f.id)) ? D.infoEdit[f.id] : D.info[f.id];
     var q = info.q === "none" ? "" : info.q === "plain" ? esc(f.matches.join(", ")) : f.matches.map(function (m) { return "<mark>“" + esc(m) + "”</mark>"; }).join(", ");
     var text = info.x.split("{q}").map(esc).join(q);
-    return '<li class="' + (f.severity === 2 ? "ug-err" : "ug-warn") + '"><p class="np-fh"><b>' + esc(info.t) + '</b><span class="np-pen">−' + f.penalty +
+    return '<li class="' + (f.severity === 2 ? "ug-err" : "ug-warn") + '"><p class="np-fh"><b>' + esc(info.t) + '</b><span class="np-pen">' + esc(fmt(D.ui.cost, { n: f.penalty })) +
       '</span></p><p class="np-fx">' + text + "</p></li>";
   }
 
   function nextLine(r) {
-    var U = D.ui, missing = r.coverage.filter(function (c) { return !c.ok; }).map(function (c) { return c.label; });
+    var U = D.ui, missing = r.coverage.filter(function (c) { return !c.ok; }).map(function (c) { return U.labels[c.id].toLowerCase(); });
     if (r.score >= 85 && !missing.length) return U.next.ready;
     if (missing.length) return fmt(U.next.add, { x: missing.slice(0, 4).join(", ") });
     return U.next.fix;
@@ -211,7 +211,7 @@
 
   function renderResult(r) {
     var U = D.ui, h = "";
-    h += '<div class="np-score np-g' + r.grade + '"><p class="np-num"><b>' + r.score + '</b><span>/100</span></p><div><p class="np-grade"><b>Grade ' + r.grade +
+    h += '<div class="np-score np-g' + r.grade + '"><p class="np-num"><span class="sr">' + esc(U.scoreWord) + '</span><b>' + r.score + '</b><span>/100</span></p><div><p class="np-grade"><b>Grade ' + r.grade +
       "</b> · " + esc(U.grade[r.grade]) + '</p><p class="np-sub">' + esc(U.mode[r.mode]) + " · " + plural(r.words, "word") + "</p></div></div>";
     h += '<div class="np-meter" role="meter" aria-label="Prompt score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + r.score + '"><i style="width:' + r.score + '%"></i></div>';
     h += "<h3>" + esc(U.flagsH) + "</h3>";
@@ -221,7 +221,7 @@
     h += "<h3>" + esc(fmt(U.covH[r.mode], { n: found, t: r.coverage.length })) + "</h3>";
     h += '<ul class="np-cov">' + r.coverage.map(function (c) {
       var m = c.ok ? quoted(c.matches) : esc(capFirst(c.advice));
-      return '<li class="' + (c.ok ? "np-found" : "np-miss") + '"><span class="np-mark" aria-hidden="true">' + (c.ok ? "✓" : "✕") + "</span><div><p><b>" + esc(c.label) +
+      return '<li class="' + (c.ok ? "np-found" : "np-miss") + '"><span class="np-mark" aria-hidden="true">' + (c.ok ? "✓" : "✕") + "</span><div><p><b>" + esc(U.labels[c.id]) +
         "</b><em>" + esc(fmt(c.ok ? U.found : U.missing, { w: c.weight })) + '</em></p><p class="np-m">' + m + "</p></div></li>";
     }).join("") + "</ul>";
     h += "<h3>" + esc(U.skelH) + '</h3><pre id="np-skel">' + esc(skeleton(r)) + '</pre><div class="ug-actions"><button type="button" class="btn btn-sm" data-copy="np-skel" data-kind="skeleton" data-mode="' +
@@ -248,6 +248,7 @@
     var modeBtns = [].slice.call(document.querySelectorAll("[data-mode-set]"));
     var sampleBtns = [].slice.call(document.querySelectorAll("[data-sample]"));
     var barText0 = bar && bar.querySelector("span");
+    var clearBtn = document.getElementById("np-clear");
 
     function grow() {
       if (window.CSS && CSS.supports && CSS.supports("field-sizing", "content")) return;
@@ -257,10 +258,13 @@
     function show() {
       grow();
       var t = ta.value;
-      cnt.textContent = plural(wordCount(t), "word");
-      if (pyStrip(t) === "") {
+      var wc = wordCount(t);
+      cnt.textContent = plural(wc, "word") + (wc > 180 ? " (" + D.ui["long"] + ")" : "");
+      var empty = pyStrip(t) === "";
+      if (clearBtn) clearBtn.disabled = t === "";
+      if (empty) {
         out.innerHTML = '<p class="ug-small">' + esc(D.ui.empty) + "</p>";
-        if (bar) { bar.className = "ug-bar ug-bar-bad"; barText0.textContent = D.ui.empty; }
+        if (bar) { bar.className = "ug-bar ug-bar-empty"; barText0.textContent = D.ui.empty; }
         return null;
       }
       var r = lint(t, mode);
@@ -283,7 +287,7 @@
       ta.value = s.before; setMode("auto");
       sampleBtns.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-sample") === slug ? "true" : "false"); });
       var r = show();
-      if (status) status.textContent = "Loaded the first prompt from “" + s.title + "”.";
+      if (status) status.textContent = fmt(D.ui.loaded, { t: s.title });
       if (!silent && r) track("sample", { example: slug, mode: r.mode, score: r.score });
       return true;
     }
@@ -306,14 +310,17 @@
     var run = document.getElementById("np-run");
     if (run) run.addEventListener("click", function () {
       var r = show();
-      if (r) { track("lint", { source: "button", mode: r.mode, score: r.score, words: r.words }); if (status) status.textContent = "Checked. Score " + r.score + " of 100."; }
+      if (!r) { if (status) status.textContent = D.ui.emptyRun; ta.focus(); return; }
+      track("lint", { source: "button", mode: r.mode, score: r.score, words: r.words });
+      if (status) status.textContent = "Checked. Score " + r.score + " of 100.";
       var o = document.getElementById("ug-out");
       if (o && window.matchMedia && window.matchMedia("(max-width:1000px)").matches) o.scrollIntoView({ behavior: "smooth", block: "start" });
     });
-    var clear = document.getElementById("np-clear");
+    var clear = clearBtn;
     if (clear) clear.addEventListener("click", function () {
       ta.value = ""; setMode("auto");
       sampleBtns.forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+      if (status) status.textContent = "";
       show(); ta.focus();
     });
 

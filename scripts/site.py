@@ -38,6 +38,7 @@ AUTHOR = {"@type": "Person", "name": "Vlad Yasinski", "url": "https://www.roimob
 SUFFIX = " | no-plastic"
 INDEXNOW_KEY = "598526624bf439e5a6e118074de48ce7"
 
+LIVE_TOOLS = {"awesome-ai-video-prompts", "video-director", "ugc-ad-director"}  # have a working GitHub Pages site
 TOOLS = [  # other uniqaiapp tools, shown in "More free tools"
     ("awesome-ai-video-prompts", "Prompt gallery", "AI video prompt gallery with model settings."),
     ("video-director", "Storyboard builder", "Timed beats in, paste-ready AI video prompts out for Kling, Veo and others."),
@@ -49,8 +50,9 @@ TOOLS = [  # other uniqaiapp tools, shown in "More free tools"
 
 BRIEF = [("subject", "Subject"), ("composition", "Composition"), ("camera", "Camera / lens"), ("light", "Light"),
          ("palette", "Palette / grade"), ("texture", "Texture"), ("era", "Era / medium"), ("negatives", "Negatives")]
-EDIT_BRIEF = [("change", "Change"), ("preserve", "Keep exactly"), ("framing", "Framing"), ("seams", "Seams"),
-              ("realism", "Realism"), ("scope", "Scope")]
+EDIT_BRIEF = [("change", "The change"), ("preserve", "Keep exactly"), ("framing", "Framing lock"), ("seams", "No seams or halos"),
+              ("realism", "Realism clause"), ("scope", "Scope limit")]
+LABELS = dict(BRIEF + EDIT_BRIEF)  # display names for coverage rows; the linter's own lowercase labels stay in the CLI
 BRIEF_TAIL = "Rewrite as 3-5 sentences in this order: subject and action; framing; camera and light; palette, texture and era; negatives."
 EDIT_TAIL = "Write it as one instruction, in this order: the change; what to keep exactly; the framing; no seams or halos; the realism clause; the scope limit."
 EDIT_CLOSE = ("Do not change the framing, crop, camera angle, or anything not mentioned. The result must look like an untouched real photograph, "
@@ -67,7 +69,7 @@ INFO = {
     "render_words": ("Render vocabulary", "mark", "{q} pushes the result toward illustration or 3D. Fine if you want that; for a photo, drop it."),
     "regen_words": ("Words that invite a redo", "mark", "{q} tells the model to start over, and the face drifts. An edit should describe only what changes."),
     "too_short": ("Too short", "plain", "{q}. Under 15 words the model fills every gap with its default look. A working prompt is usually 40 to 120 words."),
-    "too_long": ("Very long", "plain", "{q}. Past about 180 words, later clauses lose weight. Move the least visual sentence out."),
+    "too_long": ("Very long", "plain", "{q}. Past about 180 words, later clauses tend to lose weight, so put the most visual sentences first and move the least visual one out."),
     "repetition": ("Repeated phrase", "mark", "{q} appears twice. Saying it twice does not weigh twice; keep one."),
     "tag_soup": ("Tag soup", "none", "Mostly short comma-separated fragments. Current models read these as 'render'. Write sentences a photographer could act on."),
 }
@@ -81,13 +83,15 @@ UI = {
     "flagsH": "What to change",
     "noFlags": "No flagged words. Nothing here pushes the model toward the plastic look.",
     "covH": {"generate": "The brief: {n} of {t} fields found", "edit": "The edit: {n} of {t} parts found"},
-    "found": "+{w} points", "missing": "missing, worth {w} points",
-    "skelH": "Rewrite skeleton", "copy": "Copy skeleton", "nextLabel": "Next:",
+    "found": "+{w} points", "missing": "missing, worth {w} points", "cost": "costs {n} points", "scoreWord": "Score ",
+    "labels": LABELS, "long": "long: later clauses count for less",
+    "skelH": "Rewrite skeleton", "copy": "Copy skeleton", "nextLabel": "Next:", "add": "add: ",
     "next": {"ready": "Run one pilot image and review it against the checklist before you make a batch.",
              "add": "Add {x}. Then check again and try one pilot image.",
              "fix": "Remove the flagged words, check again, then try one pilot image."},
-    "empty": "Paste a prompt to see its score.",
+    "empty": "Paste a prompt to see its score.", "emptyRun": "Paste a prompt first, then press Check prompt.",
     "bar": "Score {s}/100 · Grade {g} · {f}",
+    "loaded": "Example loaded: “{t}”. Edit it or paste your own prompt.",
 }
 
 EX = {  # slug -> page copy. Scores and coverage are never typed here; they come from the linter.
@@ -165,9 +169,13 @@ EX = {  # slug -> page copy. Scores and coverage are never typed here; they come
         cta=("/image/photo-editor", "Open the photo editor", "Try the edit prompt on your own photo in UniqAI's photo editor.")),
 }
 
+PRIVACY = "Your prompt text never leaves your browser. Only anonymous page views, button clicks and scores are counted."
+
 FAQ = [
     ("Is my prompt sent anywhere?",
-     "No. The check runs in your browser and the prompt is never uploaded. The page counts anonymous page views and button clicks, never the text you type."),
+     "No. The check runs in your browser and the prompt text never leaves it. The page counts anonymous page views, button clicks and the resulting score, never the words you type."),
+    ("Does it use AI?",
+     "No. It is a fixed set of word and pattern rules, written from reviewing real AI portraits. That keeps it fast, private and predictable, but it checks wording only. It cannot see your image."),
     ("What does the score measure?",
      "How much the prompt tells the model, not how the image will look. Eight brief fields carry 100 points between them and each flagged word subtracts points. A pilot image reviewed against the checklist is still the real test."),
     ("Which models is it for?",
@@ -175,14 +183,14 @@ FAQ = [
     ("What is the difference between generate and edit?",
      "Generate scores a prompt that creates an image from nothing. Edit scores an instruction that changes an uploaded photo, where the identity lock, the framing lock and the realism clause matter most. Auto picks the mode from the first words."),
     ("Is it free?",
-     "Yes. The repository is MIT licensed, and the same linter also runs as a command-line script and as a Claude Code skill."),
+     "Yes. The repository is MIT licensed, and the same rules also run as a command-line script and as a Claude Code skill."),
 ]
 
-HOME_ANSWER = ("The checker reads your prompt in your browser and looks for eight things a photographer would specify: subject, composition, camera, light, "
-               "palette, texture, era and negatives. Each field found adds points, and quality buzzwords or plastic-skin words subtract them. "
-               "You get a score from 0 to 100, the words to remove and a rewrite skeleton.")
+HOME_ANSWER = ("To fix a prompt that makes plastic-looking images, cut buzzwords such as 8k and masterpiece, then say what a photographer would: "
+               "the lens, one named light source, the skin or material texture and a short list of negatives. The checker scores your prompt out of 100 "
+               "in your browser, lists the words to remove and gives a rewrite skeleton.")
 EXAMPLES_ANSWER = ("A good anti-plastic prompt names a lens, one light source, the skin or material texture and a short list of negatives, in a few sentences. "
-                   "Each pair below shows a real before prompt, its rewrite and both scores from the same linter the checker uses.")
+                   "Each pair below shows a real before prompt, its rewrite and both scores from the same rules the checker uses.")
 CHECKLIST_ANSWER = ("An AI image looks fake when it is smoother, more even and more symmetrical than a photograph: pore-free skin, light from nowhere, identical eyes, a centred subject. "
                     "Each tell below pairs what you see with the one prompt line that adds the missing imperfection or physical limit.")
 MODELS_ANSWER = ("Write the same eight-field brief for every model, then change the delivery: full sentences for Flux and Nano Banana, short front-loaded prose plus --no for Midjourney, "
@@ -236,10 +244,28 @@ def fit_title(cores):
     raise SystemExit("no title fits 60 characters: %s" % cores)
 
 
+def md_href(h):
+    if re.fullmatch(r"[\w-]+\.md", h):
+        return REPO + "/blob/main/references/" + h
+    m = re.fullmatch(r"\.\./examples/(?:\d+-)?([\w-]+)", h)
+    return "../examples/%s/" % m.group(1) if m else h
+
+
+def md_text(s):
+    """Escape text and turn [label](target) into links."""
+    out, pos = [], 0
+    for m in re.finditer(r"\[([^\]]+)\]\(([^)\s]+)\)", s):
+        out.append(esc(s[pos:m.start()]))
+        out.append('<a href="%s">%s</a>' % (esc(md_href(m.group(2))), esc(m.group(1))))
+        pos = m.end()
+    out.append(esc(s[pos:]))
+    return "".join(out)
+
+
 def md_inline(s):
-    """Backticks to <code>, everything else escaped."""
+    """Backticks to <code>, [label](target) to links, everything else escaped."""
     parts = s.split("`")
-    return "".join(("<code>%s</code>" if i % 2 else "%s") % esc(p) for i, p in enumerate(parts))
+    return "".join(("<code>%s</code>" if i % 2 else "%s") % (esc(p) if i % 2 else md_text(p)) for i, p in enumerate(parts))
 
 
 def word_count(s):
@@ -313,10 +339,10 @@ def data_json(examples):
 def skeleton(r):
     by = {c["id"]: c for c in r["coverage"]}
     gen = r["mode"] == "generate"
-    lines = ["# Photographic brief (fill every '?')" if gen else "# Edit brief (fill every '?')", ""]
+    lines = ["# Photographic brief (replace each [add: ...] note)" if gen else "# Edit brief (replace each [add: ...] note)", ""]
     for fid, label in (BRIEF if gen else EDIT_BRIEF):
         c = by[fid]
-        lines.append("%-16s %s" % (label + ":", "; ".join(c["matches"]) if c["ok"] else "?  <- " + c["advice"]))
+        lines.append("%-18s %s" % (label + ":", "; ".join(c["matches"]) if c["ok"] else "[" + UI["add"] + c["advice"] + "]"))
     lines += ["", BRIEF_TAIL if gen else EDIT_TAIL + " " + EDIT_CLOSE]
     return "\n".join(lines)
 
@@ -330,12 +356,12 @@ def flag_item(f, mode):
     else:
         qs = ", ".join("<mark>“%s”</mark>" % esc(m) for m in f["matches"])
     text = qs.join(esc(p) for p in x.split("{q}"))
-    return ('<li class="%s"><p class="np-fh"><b>%s</b><span class="np-pen">−%d</span></p><p class="np-fx">%s</p></li>'
-            % ("ug-err" if f["severity"] == 2 else "ug-warn", esc(t), f["penalty"], text))
+    return ('<li class="%s"><p class="np-fh"><b>%s</b><span class="np-pen">%s</span></p><p class="np-fx">%s</p></li>'
+            % ("ug-err" if f["severity"] == 2 else "ug-warn", esc(t), esc(fmt(UI["cost"], n=f["penalty"])), text))
 
 
 def next_line(r):
-    missing = [c["label"] for c in r["coverage"] if not c["ok"]]
+    missing = [LABELS[c["id"]].lower() for c in r["coverage"] if not c["ok"]]
     if r["score"] >= 85 and not missing:
         return UI["next"]["ready"]
     if missing:
@@ -345,8 +371,8 @@ def next_line(r):
 
 def report_html(r):
     """The result panel. checker.js renderResult must produce exactly the same string."""
-    h = ('<div class="np-score np-g%s"><p class="np-num"><b>%d</b><span>/100</span></p><div><p class="np-grade"><b>Grade %s</b> · %s</p>'
-         '<p class="np-sub">%s · %s</p></div></div>' % (r["grade"], r["score"], r["grade"], esc(UI["grade"][r["grade"]]), esc(UI["mode"][r["mode"]]),
+    h = ('<div class="np-score np-g%s"><p class="np-num"><span class="sr">%s</span><b>%d</b><span>/100</span></p><div><p class="np-grade"><b>Grade %s</b> · %s</p>'
+         '<p class="np-sub">%s · %s</p></div></div>' % (r["grade"], esc(UI["scoreWord"]), r["score"], r["grade"], esc(UI["grade"][r["grade"]]), esc(UI["mode"][r["mode"]]),
                                                        plural(r["words"], "word")))
     h += ('<div class="np-meter" role="meter" aria-label="Prompt score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="%d"><i style="width:%d%%"></i></div>'
           % (r["score"], r["score"]))
@@ -361,7 +387,7 @@ def report_html(r):
     for c in r["coverage"]:
         m = ", ".join("“%s”" % esc(x) for x in c["matches"]) if c["ok"] else esc(cap_first(c["advice"]))
         rows.append('<li class="%s"><span class="np-mark" aria-hidden="true">%s</span><div><p><b>%s</b><em>%s</em></p><p class="np-m">%s</p></div></li>'
-                    % ("np-found" if c["ok"] else "np-miss", "✓" if c["ok"] else "✕", esc(c["label"]),
+                    % ("np-found" if c["ok"] else "np-miss", "✓" if c["ok"] else "✕", esc(LABELS[c["id"]]),
                        esc(fmt(UI["found"] if c["ok"] else UI["missing"], w=c["weight"])), m))
     h += '<ul class="np-cov">%s</ul>' % "".join(rows)
     h += ('<h3>%s</h3><pre id="np-skel">%s</pre><div class="ug-actions"><button type="button" class="btn btn-sm" data-copy="np-skel" data-kind="skeleton" '
@@ -417,7 +443,7 @@ def head(title, desc, path, graph, prefix):
 
 
 def header(prefix, current):
-    links = [("", "Linter"), ("examples/", "Examples"), ("checklist/", "Checklist"), ("models/", "Models")]
+    links = [("", "Checker"), ("examples/", "Examples"), ("checklist/", "Checklist"), ("models/", "Models")]  # the four sections
     nav = "".join('<a href="{p}{h}"{c}>{l}</a>'.format(p=prefix, h=h, l=l, c=' aria-current="page"' if h == current else "")
                   for h, l in links)
     return """<header class="top"><div class="wrap top-in">
@@ -429,7 +455,7 @@ def header(prefix, current):
 
 
 def browse_links(examples):
-    out = [("", "Prompt linter"), ("examples/", "All examples"), ("checklist/", "AI tells checklist"), ("models/", "Model notes")]
+    out = [("", "Prompt checker"), ("examples/", "All examples"), ("checklist/", "AI tells checklist"), ("models/", "Model notes")]
     out += [("examples/%s/" % s, b["chip"]) for s, b in examples.items()]
     return out
 
@@ -437,12 +463,12 @@ def browse_links(examples):
 def footer(prefix, examples, builder=False):
     browse = "".join('<a href="{p}{h}">{l}</a>'.format(p=prefix, h=h, l=esc(l)) for h, l in browse_links(examples))
     tools = "".join(
-        '<li><a href="https://github.com/uniqaiapp/{n}" rel="noopener"><strong>{t}</strong><span>{d}</span></a></li>'.format(
-            n=n, t=esc(t), d=esc(d)) for n, t, d in TOOLS)
+        '<li><a href="{u}" rel="noopener"><strong>{t}</strong><span>{d}</span></a></li>'.format(
+            u=HUB + n + "/" if n in LIVE_TOOLS else "https://github.com/uniqaiapp/" + n, t=esc(t), d=esc(d)) for n, t, d in TOOLS)
     scripts = '<script src="{p}site.js" defer></script>'.format(p=prefix)
     if builder:
         scripts += '\n<script src="{p}checker.js" defer></script>'.format(p=prefix)
-    return """<nav class="browse wrap" aria-label="Browse the linter, examples, checklist and model notes"><h2>Browse the linter, examples, checklist and models</h2><p>{browse}</p></nav>
+    return """<nav class="browse wrap" aria-label="Explore this site"><h2>Explore this site</h2><p>{browse}</p></nav>
 <section class="more wrap" aria-labelledby="more-h">
 <h2 id="more-h">More free tools from UniqAI</h2>
 <ul class="tools">{tools}
@@ -450,24 +476,25 @@ def footer(prefix, examples, builder=False):
 </ul></section>
 <footer class="foot"><div class="wrap foot-in">
 <p><strong>UniqAI</strong> makes AI video, image and chat tools at <a href="{home}" data-out="footer">uniqai.app</a>. This tool is open source under MIT on <a href="{repo}" rel="noopener">GitHub</a>.</p>
-<p>Prompts never leave your browser. Only anonymous page views and button clicks are counted. Model names are trademarks of their owners; no-plastic is not affiliated with them.</p>
+<p>{priv} Model names are trademarks of their owners; no-plastic is not affiliated with them.</p>
 <p>Curated by <a href="https://www.roimobi.com/?utm_source=github&amp;utm_medium=pages&amp;utm_campaign={c}" rel="noopener">Vlad Yasinski</a> · <a href="{li}" rel="noopener">LinkedIn</a> · <a href="https://t.me/ua5er" rel="noopener">Telegram</a></p>
 </div></footer>
 <script>window.UQ={{key:"{ph}",repo:"{c}"}};</script>
 {scripts}
 </body></html>
 """.format(browse=browse, tools=tools, home=esc(utm("/", content="footer")), repo=REPO, c=CAMPAIGN, li=LINKEDIN,
-           ph=POSTHOG_KEY, scripts=scripts)
+           ph=POSTHOG_KEY, scripts=scripts, priv=PRIVACY)
 
 
 def breadcrumb(items):
-    return {"@type": "BreadcrumbList", "itemListElement": [
+    return {"@type": "BreadcrumbList", "@id": BASE + items[-1][1] + "#crumbs", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": BASE + p} for i, (n, p) in enumerate(items)]}
 
 
 def org():
     return {"@type": "Organization", "@id": UNIQ + "/#org", "name": "UniqAI", "url": UNIQ + "/",
-            "logo": UNIQ + "/icon-512.png", "sameAs": ["https://github.com/uniqaiapp"]}
+            "logo": {"@type": "ImageObject", "url": UNIQ + "/icon-512.png", "width": 512, "height": 512},
+            "sameAs": ["https://github.com/uniqaiapp"]}
 
 
 def website():
@@ -480,11 +507,12 @@ def webapp():
             "description": "Check an AI image prompt for the plastic look: a 0-100 score, the words that cause plastic skin, and a rewrite skeleton.",
             "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
             "license": REPO + "/blob/main/LICENSE", "author": AUTHOR, "publisher": {"@id": UNIQ + "/#org"},
-            "codeRepository": REPO, "image": OG_IMAGE, "sameAs": [REPO]}
+            "codeRepository": REPO, "image": OG_IMAGE, "sameAs": [REPO], "inLanguage": "en",
+            "featureList": ["0 to 100 prompt score", "Words that cause plastic skin", "Rewrite skeleton", "Generate and edit modes"]}
 
 
 def page(path, title, desc, h1, lead, body, examples, crumbs, current="", kind="WebPage", extra_graph=None, buttons=None,
-         builder=False, main_entity=None):
+         builder=False, main_entity=None, compact=False):
     prefix = "../" * path.count("/")
     graph = [org(), website(),
              {"@type": kind, "@id": BASE + path + "#page", "url": BASE + path, "name": title, "description": desc,
@@ -494,6 +522,7 @@ def page(path, title, desc, h1, lead, body, examples, crumbs, current="", kind="
         graph[2]["mainEntity"] = {"@id": main_entity}
     if len(crumbs) > 1:
         graph.append(breadcrumb(crumbs))
+        graph[2]["breadcrumb"] = {"@id": BASE + path + "#crumbs"}
     graph += extra_graph or []
     crumb_html = ""
     if len(crumbs) > 1:
@@ -504,7 +533,7 @@ def page(path, title, desc, h1, lead, body, examples, crumbs, current="", kind="
 <a class="skip" href="#main">Skip to the content</a>
 {header}
 <main id="main">
-<section class="hero"><div class="wrap hero-in">
+<section class="hero{compact}"><div class="wrap hero-in">
 {crumbs}
 <p class="pill"><span class="dot"></span>free · open source · MIT</p>
 <h1>{h1}</h1>
@@ -516,7 +545,7 @@ def page(path, title, desc, h1, lead, body, examples, crumbs, current="", kind="
 </main>
 """.format(header=header(prefix, current), crumbs=crumb_html, h1=esc(h1), lead=esc(lead), upd=SITE_UPDATED,
            rm=esc("https://www.roimobi.com/?utm_source=github&utm_medium=pages&utm_campaign=" + CAMPAIGN),
-           li=LINKEDIN, repo=REPO, btns="".join(buttons or []), body=body)
+           li=LINKEDIN, repo=REPO, btns="".join(buttons or []), body=body, compact=" hero-compact" if compact else "")
     return head(title, desc, path, graph, prefix) + out + footer(prefix, examples, builder)
 
 
@@ -533,12 +562,12 @@ def answer_sec(question, answer, sid="answer"):
 
 
 def faq_html(items):
-    return '<section class="faq wrap" aria-labelledby="faq-h"><h2 id="faq-h">Questions</h2>%s</section>' % "".join(
+    return '<section class="faq wrap" aria-labelledby="faq-h"><h2 id="faq-h">Frequently asked questions</h2>%s</section>' % "".join(
         "<details><summary>%s</summary><p>%s</p></details>" % (esc(q), esc(a)) for q, a in items)
 
 
 def faq_graph(items):
-    return {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q,
+    return {"@type": "FAQPage", "@id": BASE + "#faq", "mainEntity": [{"@type": "Question", "name": q,
                                                  "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
 
 
@@ -552,17 +581,23 @@ def stack_table(headers, rows, cls="ug-table np-stack"):
 def author_block():
     return ('<section class="author wrap" aria-label="About the author"><p>Curated by <strong>Vlad Yasinski</strong>, AI growth consultant '
             '(<a href="%s" rel="noopener">roimobi.com</a>, <a href="%s" rel="noopener">LinkedIn</a>, <a href="https://github.com/ua5er" rel="noopener">GitHub</a>). '
-            'Published with UniqAI under the MIT license. Prompts never leave your browser; only anonymous page views and button clicks are counted.</p></section>'
-            % (esc("https://www.roimobi.com/?utm_source=github&utm_medium=pages&utm_campaign=" + CAMPAIGN), LINKEDIN))
+            'Published with UniqAI under the MIT license. %s</p></section>'
+            % (esc("https://www.roimobi.com/?utm_source=github&utm_medium=pages&utm_campaign=" + CAMPAIGN), LINKEDIN, esc(PRIVACY)))
 
 
-def ex_list(prefix, examples, exclude=None, limit=None):
+def ex_list(prefix, examples, exclude=None, limit=None, tryit=None):
+    """tryit is the relative path to the checker page; when set each card gets a 'Try it' link that loads the before prompt."""
     items = []
     for slug, b in examples.items():
         if slug == exclude:
             continue
-        items.append('<li><a href="{p}examples/{s}/"><strong>{t}</strong>{d}<em>{b} → {a} · {m}</em></a></li>'.format(
-            p=prefix, s=slug, t=esc(b["chip"]), d=esc(b["card"]), b=b["rb"]["score"], a=b["ra"]["score"], m=b["rb"]["mode"]))
+        card = '<a href="{p}examples/{s}/"><strong>{t}</strong>{d}<em>{b} → {a} · {m}</em></a>'.format(
+            p=prefix, s=slug, t=esc(b["chip"]), d=esc(b["card"]), b=b["rb"]["score"], a=b["ra"]["score"], m=b["rb"]["mode"])
+        if tryit is not None:
+            items.append('<li class="np-try">%s<a class="np-tryit" href="%s?sample=%s#builder" aria-label="Try the before prompt of %s in the checker">Try it</a></li>'
+                         % (card, tryit, slug, esc(b["chip"])))
+        else:
+            items.append("<li>%s</li>" % card)
     if limit:
         items = items[:limit]
     return '<ul class="ug-list">%s</ul>' % "".join(items)
@@ -581,21 +616,22 @@ def home_page(examples):
 <label class="ug-f" for="np-text"><span>Your image prompt</span></label>
 <textarea id="np-text" rows="6" spellcheck="false" autocomplete="off" aria-describedby="np-count">{text}</textarea>
 <p class="np-meta"><span id="np-count">{wc}</span></p>
-<fieldset><legend>Mode</legend><div class="np-mode" role="group" aria-label="Prompt mode">
-<button type="button" data-mode-set="auto" aria-pressed="true">Auto</button><button type="button" data-mode-set="generate" aria-pressed="false">Generate</button><button type="button" data-mode-set="edit" aria-pressed="false">Edit</button>
+<fieldset><legend>What is the prompt for?</legend><div class="np-mode" role="group" aria-label="What the prompt is for">
+<button type="button" data-mode-set="auto" aria-pressed="true">Auto-detect</button><button type="button" data-mode-set="generate" aria-pressed="false">New image</button><button type="button" data-mode-set="edit" aria-pressed="false">Edit a photo</button>
 </div></fieldset>
 <fieldset><legend>Try an example prompt</legend><div class="np-samples">{samples}</div></fieldset>
 <div class="ug-btns"><button type="button" class="btn" id="np-run">Check prompt</button><button type="button" class="btn btn-ghost" id="np-clear">Clear</button></div>
-<p class="ug-status" id="np-status" aria-live="polite"></p>
-<p class="np-priv">Your prompt never leaves this page. Only anonymous page views and button clicks are counted.</p>
+<p class="ug-status" id="np-status" aria-live="polite">{loaded}</p>
+<p class="np-priv">{priv}</p>
 <noscript><p class="ug-small">The live check needs JavaScript. The result on this page is the example prompt scored in advance; the CLI in the repository does the same offline.</p></noscript>
 </div>""".format(
-        text=esc(first["before"]), wc=plural(lp.word_count(first["before"]), "word"),
+        text=esc(first["before"]), wc=plural(lp.word_count(first["before"]), "word"), priv=esc(PRIVACY),
+        loaded=esc(fmt(UI["loaded"], t=first["chip"])),
         samples="".join('<button type="button" data-sample="%s" aria-pressed="%s">%s</button>' % (s, "true" if b is first else "false", esc(b["chip"]))
                         for s, b in examples.items()))
     builder = """<section class="ug-builder wrap" id="builder" aria-labelledby="builder-h">
-<h2 id="builder-h">Prompt linter</h2>
-<div class="ug-bar {barcls}" id="ug-bar" aria-live="polite"><span>{bar}</span><a href="#ug-out">See result</a></div>
+<h2 id="builder-h">Check your prompt</h2>
+<div class="ug-bar {barcls}" id="ug-bar" aria-live="polite"><span>{bar}</span><a href="#ug-out">See full result</a></div>
 <div class="ug-layout">
 {form}
 <div class="ug-out" id="ug-out" aria-live="polite">
@@ -615,10 +651,10 @@ def home_page(examples):
         [esc(c[1]), str(c[2]), esc(cap_first(c[4]))] for c in lp.GEN_CATEGORIES])
     body = "\n".join([
         builder,
-        answer_sec("How does the plastic-look prompt checker work?", HOME_ANSWER),
+        answer_sec("How do you fix an AI image prompt that looks plastic?", HOME_ANSWER),
         sec("What does the score mean?", grades + '<p class="ug-small">Each flagged word group also subtracts points: 8 for a serious one such as masterpiece or flawless skin, 3 for a mild one. The score tests the prompt, not the image.</p>', "score"),
         sec("What goes into a photographic brief?", fields + '<p class="ug-small">Edit instructions are scored on six other parts: one named change, an identity lock, a framing lock, no seams or halos, a realism clause and a scope limit.</p>', "brief"),
-        sec("Nine real before and after prompts", ex_list("", examples) + '<p class="ug-small">Open any pair to copy the rewrite. Both scores are computed by the same linter that runs above.</p>', "examples"),
+        sec("Nine real before and after prompts", ex_list("", examples, tryit="") + '<p class="ug-small">Open any pair to copy the rewrite. Both scores are computed by the same checker that runs above.</p>', "examples"),
         faq_html(FAQ),
         author_block(),
     ])
@@ -626,8 +662,8 @@ def home_page(examples):
                 fit_desc(["Paste an AI image prompt and get a 0-100 score, the words that cause plastic skin and a rewrite skeleton. Free, runs in your browser.",
                           "Paste an AI image prompt to get a 0-100 score, the words that cause plastic skin and a rewrite skeleton. Free and private."]),
                 "Check your AI image prompt for the plastic look",
-                "Paste a prompt for Flux, Nano Banana, Midjourney or SDXL. Get a score out of 100, the words that make skin look waxy and a rewrite skeleton. It runs in your browser.",
-                body, examples, [("Linter", "")], current="", kind="WebPage", builder=True,
+                "Paste a prompt for Flux, Nano Banana, Midjourney or SDXL. See a score out of 100, the words that make skin look waxy and a rewrite to fill in. Nothing is uploaded.",
+                body, examples, [("Checker", "")], current="", kind="WebPage", builder=True, compact=True,
                 extra_graph=[webapp(), faq_graph(FAQ)], main_entity=BASE + "#app",
                 buttons=[btn("#builder", "Check a prompt"), btn("examples/", "See nine examples", ghost=True)])
 
@@ -639,17 +675,17 @@ def examples_page(examples):
              "%d (%s)" % (b["ra"]["score"], b["ra"]["grade"])] for s, b in examples.items()]
     body = "\n".join([
         answer_sec("What does a good anti-plastic prompt look like?", EXAMPLES_ANSWER),
-        sec("All nine examples", ex_list("../", examples), "list"),
-        sec("Scores before and after", stack_table(["Example", "Mode", "Before", "After"], rows)
-            + '<p class="ug-small">Reproduce every row from the repository root with <code>python3 scripts/lint_prompt.py examples/*/before.txt examples/*/after.txt</code>. '
-              'The score measures what the prompt tells the model. It cannot tell you how the image came out, so review a pilot image against the <a href="../checklist/">checklist</a>.</p>', "scores"),
+        sec("All nine examples", ex_list("../", examples, tryit="../") + '<p class="ug-small">Each card shows the before score, then the after score. Open a pair to copy the rewrite, or press Try it to load the before prompt into the checker.</p>', "list"),
+        sec("How to read the scores", '<p class="ug-small">The score measures what the prompt tells the model. It cannot tell you how the image came out, so review a pilot image against the <a href="../checklist/">checklist</a>.</p>'
+            '<details class="why"><summary>Scores as a table, and how to reproduce them</summary>' + stack_table(["Example", "Mode", "Before", "After"], rows)
+            + '<p class="ug-small">For developers: run <code>python3 scripts/lint_prompt.py examples/*/before.txt examples/*/after.txt</code> from the repository root to reproduce every row.</p></details>', "scores"),
         author_block(),
     ])
     return page("examples/", fit(["Anti-Plastic Prompt Examples, Before and After" + SUFFIX], 1, 60, "title"),
-                fit_desc(["Nine before and after AI image prompts, from an 8k headshot to an outfit edit, each scored by the same linter: %d to %d before, 100 after." % (lo, hi)]),
+                fit_desc(["Nine before and after AI image prompts, from an 8k headshot to an outfit edit, each scored by the checker: %d to %d before, 100 after." % (lo, hi)]),
                 "Anti-plastic prompt examples, before and after",
-                "Six prompts that make an image, three that edit a photo. Each pair shows the prompt people type, the rewrite and both scores from the real linter.",
-                body, examples, [("Linter", ""), ("Examples", "examples/")], current="examples/", kind="CollectionPage",
+                "Six prompts that make an image, three that edit a photo. Each pair shows the prompt people type, the rewrite and both scores from the real checker.",
+                body, examples, [("Checker", ""), ("Examples", "examples/")], current="examples/", kind="CollectionPage",
                 buttons=[btn("../#builder", "Check your own prompt")])
 
 
@@ -658,7 +694,7 @@ def example_body(slug, b, examples):
     gen = rb["mode"] == "generate"
     noun = "brief fields" if gen else "edit parts"
     fb, fa = sum(c["ok"] for c in rb["coverage"]), sum(c["ok"] for c in ra["coverage"])
-    answer = "%s The linter scores the original %d/100 and the rewrite %d/100, finding %d of %d %s before and %d after." % (
+    answer = "%s The checker scores the original %d/100 and the rewrite %d/100, finding %d of %d %s before and %d after." % (
         b["gist"], rb["score"], ra["score"], fb, len(rb["coverage"]), noun, fa)
     meta = ('<p class="np-ex-meta"><span>Mode <b>%s</b></span><span>Before <b>%d/100</b> (%s)</span><span>After <b>%d/100</b> (%s)</span><span>%s → %s</span></p>'
             % (rb["mode"], rb["score"], rb["grade"], ra["score"], ra["grade"], plural(rb["words"], "word"), plural(ra["words"], "word")))
@@ -685,8 +721,10 @@ def example_body(slug, b, examples):
     ]
     if wrong:
         parts.append(sec("What was wrong with the original", wrong, "wrong"))
+    added = [LABELS[c["id"]].lower() for c in rb["coverage"] if not c["ok"] and ca[c["id"]]["ok"]]
+    added_line = ('<p class="ug-small">Fields the rewrite added: %s. Copy the pattern, not the wording: keep your own subject and swap in your own light and lens.</p>' % esc(", ".join(added))) if added else ""
     parts += [
-        sec("What the rewrite added", cov + '<p class="ug-small">Matches are the exact phrases the linter found in each prompt.</p>', "added"),
+        sec("What the rewrite added", added_line + cov + '<p class="ug-small">Matches are the exact phrases the checker found in each prompt.</p>', "added"),
         sec("Why the rewrite works", '<p class="ug-answer">%s</p>%s%s' % (esc(b["why"]), cta, report), "why"),
         sec("More examples", ex_list("../../", rel), "more"),
         author_block(),
@@ -700,13 +738,13 @@ def example_pages(examples):
         rb, ra = b["rb"], b["ra"]
         body, _ = example_body(slug, b, examples)
         title = fit_title(b["core"])
-        desc = fit_desc(["Before and after: %s. The original scores %d/100 and the rewrite %d/100 on the no-plastic linter. Copy the rewritten prompt." % (b["short"], rb["score"], ra["score"]),
-                         "Before and after: %s. The original scores %d/100, the rewrite %d/100 on the no-plastic linter, with the prompt to copy." % (b["short"], rb["score"], ra["score"]),
-                         "%s: the original scores %d/100, the rewrite %d/100 on the no-plastic linter. Copy the prompt." % (cap_first(b["short"]), rb["score"], ra["score"])])
+        desc = fit_desc(["Before and after: %s. The original scores %d/100 and the rewrite %d/100 on the no-plastic checker. Copy the rewritten prompt." % (b["short"], rb["score"], ra["score"]),
+                         "Before and after: %s. The original scores %d/100, the rewrite %d/100 on the no-plastic checker, with the prompt to copy." % (b["short"], rb["score"], ra["score"]),
+                         "%s: the original scores %d/100, the rewrite %d/100 on the no-plastic checker. Copy the prompt." % (cap_first(b["short"]), rb["score"], ra["score"])])
         path = "examples/%s/" % slug
         pages[path] = page(path, title, desc, b["h1"],
-                           "The prompt people type, the rewrite, and what changed. Both scores come from the real linter, not from a guess.",
-                           body, examples, [("Linter", ""), ("Examples", "examples/"), (b["chip"], path)], current="examples/",
+                           "The prompt people type, the rewrite, and what changed. Both scores come from the real checker, not from a guess.",
+                           body, examples, [("Checker", ""), ("Examples", "examples/"), (b["chip"], path)], current="examples/",
                            buttons=[btn("../../?sample=" + slug + "#builder", "Check the before prompt"), btn("../", "All examples", ghost=True)])
     return pages
 
@@ -736,7 +774,8 @@ def checklist_page(examples):
     intro, secs = parse_sections(read("references", "checklist.md"))
     ps = intro_paras(intro)
     body = [answer_sec("What makes an AI image look fake?", CHECKLIST_ANSWER)]
-    body.append(sec("How to use this checklist", "".join('<p class="ug-model-note">%s</p>' % md_inline(p) for p in ps), "use"))
+    jump = '<p class="np-jump">%s</p>' % " ".join('<a href="#%s">%s</a>' % (slugify(t), esc(t.replace("(remove them)", "").strip())) for t, _ in secs)
+    body.append(sec("How to use this checklist", "".join('<p class="ug-model-note">%s</p>' % md_inline(p) for p in ps) + jump, "use"))
     for title, block in secs:
         sid = slugify(title)
         if title.startswith("Words that cause tells"):
@@ -762,7 +801,7 @@ def checklist_page(examples):
                           "Every tell that makes an AI image look fake, from pore-free skin to light from nowhere, with the prompt line that fixes each."]),
                 "AI image tells checklist: what looks fake and how to fix it",
                 "What makes an AI image read as AI at a glance, and the prompt line that fixes each tell. Use it to write the brief and again to review the first image.",
-                "\n".join(body), examples, [("Linter", ""), ("Checklist", "checklist/")], current="checklist/")
+                "\n".join(body), examples, [("Checker", ""), ("Checklist", "checklist/")], current="checklist/")
 
 
 def models_page(examples):
@@ -795,12 +834,12 @@ def models_page(examples):
                       '<a class="btn btn-sm" href="%s" data-out="models-enhance">Open the photo enhancer</a></div>' % esc(utm("/tools/upscaler-enhancer", content="models-enhance")))
         body.append(sec(title, inner, sid))
     body.append(author_block())
-    return page("models/", fit(["Realistic Image Prompts: Flux, Nano Banana, SDXL" + SUFFIX, "Realistic Prompts: Flux, Nano Banana, SDXL" + SUFFIX], 1, 60, "title"),
+    return page("models/", fit(["Flux, Midjourney, SDXL, Nano Banana Prompt Tips" + SUFFIX, "Flux, Midjourney, SDXL Realistic Prompt Tips" + SUFFIX], 1, 60, "title"),
                 fit_desc(["How to deliver one realistic image brief to Flux, Nano Banana, Midjourney and SDXL, and where each model's plastic look comes from.",
                           "How to write one realistic image brief for Flux, Nano Banana, Midjourney and SDXL, and where each model's plastic look comes from."]),
                 "Realistic image prompts for Flux, Nano Banana, Midjourney and SDXL",
                 "The same brief, delivered four ways. Working notes on negatives, prompt style and where each model's plastic look comes from.",
-                "\n".join(body), examples, [("Linter", ""), ("Models", "models/")], current="models/")
+                "\n".join(body), examples, [("Checker", ""), ("Models", "models/")], current="models/")
 
 
 # ---------------------------------------------------------------- site files
@@ -808,22 +847,27 @@ def models_page(examples):
 def not_found():
     return """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found | no-plastic</title><meta name="robots" content="noindex"><link rel="icon" href="/no-plastic/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/no-plastic/site.css"></head>
-<body><main class="wrap" style="padding:20vh 24px"><h1>Page not found</h1><p class="lead">The prompt checker is here: <a href="/no-plastic/">no-plastic prompt checker</a>.</p></main></body></html>
+<body><main class="wrap" style="padding:20vh 24px 10vh"><h1>Page not found</h1><p class="lead">That page does not exist. The prompt checker is here: <a href="/no-plastic/">no-plastic prompt checker</a>.</p>
+<p class="byline">Or try: <a href="/no-plastic/examples/">before and after examples</a> · <a href="/no-plastic/checklist/">AI tells checklist</a> · <a href="/no-plastic/models/">model notes</a> · <a href="https://uniqaiapp.github.io/">all UniqAI open-source tools</a></p></main></body></html>
 """
 
 
 def llms_txt(examples):
     lines = ["# no-plastic: AI image prompt checker (UniqAI, open source)", "",
              "> Free in-browser checker that scores an AI image prompt from 0 to 100 against an anti-plastic checklist, names the words that cause plastic skin and writes a rewrite skeleton. "
-             "%d before and after examples scored by the same linter. Prompts never leave the browser. Code MIT. Curated by Vlad Yasinski (%s)." % (len(examples), LINKEDIN),
-             "", "## Pages", "", "- [Prompt linter](%s): paste a prompt, get a score, the flagged words and a rewrite skeleton" % BASE,
+             "%d before and after examples scored by the same checker. Prompts never leave the browser. Code MIT. Curated by Vlad Yasinski (%s)." % (len(examples), LINKEDIN),
+             "", "## Pages", "", "- [Prompt checker](%s): paste a prompt, get a score, the flagged words and a rewrite skeleton" % BASE,
              "- [Examples](%sexamples/): %d before and after prompts" % (BASE, len(examples)),
              "- [AI tells checklist](%schecklist/): what makes an AI image look fake and the prompt line that fixes each tell" % BASE,
              "- [Model notes](%smodels/): Flux, Nano Banana, Midjourney and SDXL delivery notes" % BASE,
              "", "## Examples", ""]
     for slug, b in examples.items():
         lines.append("- [%s](%sexamples/%s/): %s, score %d to %d" % (b["chip"], BASE, slug, b["rb"]["mode"], b["rb"]["score"], b["ra"]["score"]))
-    lines += ["", "## Source", "", "- [Repository](%s): lint_prompt.py (stdlib CLI), SKILL.md, examples and references" % REPO,
+    lines += ["", "## Notes", "",
+              "- The score is rule-based (word and pattern matching, no AI model). It tests the prompt, not the finished image.",
+              "- Written for Flux, Nano Banana, Midjourney and SDXL prompts. UniqAI itself runs Nano Banana for images.",
+              "- Prompt text stays in the browser; only anonymous page views, clicks and scores are counted.",
+              "", "## Source", "", "- [Repository](%s): lint_prompt.py (stdlib CLI), SKILL.md, examples and references" % REPO,
               "", "## Run a prompt", "",
               "- [UniqAI Nano Banana](%s): run image prompts" % utm("/models/nano-banana", medium="llms"), ""]
     return "\n".join(lines)

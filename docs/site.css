@@ -388,3 +388,30 @@ table.np-stack td code{white-space:normal}
   table.np-stack td,table.np-stack th{border:0;padding:3px 0}
   table.np-stack td::before{content:attr(data-label);display:block;font:600 11px GeistMono,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-bottom:1px}
 }
+
+/* second review pass: compact home hero, empty bar, scroll chips, Try it, tap targets */
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.ug-bar-empty{border-color:var(--line2);color:var(--mut)}
+.ug-bar-empty a{display:none}
+.np-jump{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.np-jump a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line2);border-radius:99px;font-size:14px;color:var(--mut)}
+.np-jump a:hover{border-color:var(--lime);color:var(--lime);text-decoration:none}
+.ug-list li.np-try{display:flex;flex-direction:column;gap:8px}
+.ug-list li.np-try>a:first-child{flex:1}
+.ug-list li.np-try>.np-tryit{display:inline-flex;align-items:center;justify-content:center;height:auto;min-height:44px;border-radius:10px;color:var(--lime);font-weight:600;background:transparent}
+.ug-list li.np-try>.np-tryit:hover{background:rgba(209,254,23,.08)}
+.browse a{display:inline-flex;align-items:center;min-height:44px}
+.foot a,.author a,.byline a{display:inline-block;padding:10px 0}
+.np-num{display:flex;align-items:baseline}
+@media (max-width:760px){
+  .nav{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:24px}
+  .top .btn-sm{white-space:nowrap}
+  .hero-compact .hero-in{padding:20px 18px 16px}
+  .hero-compact .pill,.hero-compact .lead,.hero-compact .byline,.hero-compact .hero-cta{display:none}
+  .hero-compact h1{font-size:26px;max-width:none}
+  .ug-builder{padding-top:20px}
+  .ug-builder>h2{font-size:22px;margin-bottom:10px}
+  .np-samples{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin-right:-16px;padding-right:32px;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+  .np-samples::-webkit-scrollbar{display:none}
+  .np-samples button{flex:none;white-space:nowrap;scroll-snap-align:start}
+}
