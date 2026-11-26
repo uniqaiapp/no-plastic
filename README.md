@@ -18,6 +18,8 @@
 
 </div>
 
+▶ **[Try it in your browser](https://uniqaiapp.github.io/no-plastic/)**: paste a prompt, get a score and a rewrite skeleton. Nothing leaves your page.
+
 English · [Русский](README.ru.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (BR)](README.pt-BR.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
 # no-plastic: fix plastic skin and fake-looking AI portraits
@@ -27,6 +29,17 @@ AI portraits look fake for a short list of reasons: poreless skin, a mirror-symm
 | **Brief, not tags** | **Edits that keep the face** | **Lint before you render** |
 |:---|:---|:---|
 | Subject, framing, camera, light, palette, texture, era, negatives: eight fields, three to five sentences, the anti-plastic rules folded in. | One change plus four locks (identity, realism, framing, seams), with templates for remove, background, outfit, hair, enhance and selfie-to-headshot. | `scripts/lint_prompt.py` scores coverage, flags the words that cause the plastic look, and prints a brief skeleton for the gaps. Python 3 stdlib only. |
+
+## Start here
+
+| I want to | Go to |
+|:---|:---|
+| Check a prompt right now | [Browser linter](https://uniqaiapp.github.io/no-plastic/) |
+| See before and after prompts | [Nine examples](https://uniqaiapp.github.io/no-plastic/examples/) |
+| Know what makes an image look fake | [AI tells checklist](https://uniqaiapp.github.io/no-plastic/checklist/) |
+| Use it inside Claude Code | [Install as a skill](#install) |
+
+Sister project: [HablaMusic](https://github.com/hablamusic) for AI music.
 
 ## Quickstart
 
