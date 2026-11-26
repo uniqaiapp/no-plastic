@@ -1,26 +1,37 @@
 {
   "name": "no-plastic",
-  "description": "Fix plastic skin in AI photos: prompt and negative-prompt patterns for realistic skin texture, pores, film grain and uneven light in Flux, Nano Banana, Midjourney and SDXL portraits. Checklist of 'AI tells' plus a Claude Code skill and Cursor/Codex rules that rewrite your portrait prompt. By UniqAI.",
-  "homepage": "https://uniqai.app/tools/upscaler-enhancer?utm_source=github&utm_medium=readme&utm_campaign=no-plastic",
+  "description": "AI image prompt checker that fixes plastic skin in AI portraits: scores prompts for Midjourney, Flux, SDXL and Nano Banana, flags waxy-skin words, gives a fill-in photo brief. Free, open source, in-browser.",
+  "homepage": "https://uniqaiapp.github.io/no-plastic/",
   "topics": [
     "ai-images",
     "ai-portrait",
+    "ai-image-generator",
     "realistic-skin",
     "plastic-skin",
     "negative-prompts",
+    "prompt-checker",
+    "prompt-engineering",
     "flux",
     "nano-banana",
     "midjourney",
     "stable-diffusion",
-    "prompt-engineering",
+    "sdxl",
+    "text-to-image",
+    "photorealism",
     "claude-skills",
     "agent-skills",
     "cursor-rules",
-    "uniqai"
+    "uniqai",
+    "open-source"
   ],
   "primary_keyword": "fix plastic skin AI",
   "social_preview": "assets/social-preview.png",
   "default_branch": "main",
-  "features": { "issues": true, "discussions": true, "wiki": false, "projects": false },
+  "features": {
+    "issues": true,
+    "discussions": true,
+    "wiki": false,
+    "projects": false
+  },
   "license": "MIT"
 }

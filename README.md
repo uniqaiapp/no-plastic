@@ -1,9 +1,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/banner.svg">
-  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.svg">
-  <img alt="no-plastic by UniqAI" src="assets/banner.svg" width="1280" height="320">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.jpg">
+  <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.jpg">
+  <img alt="no-plastic by UniqAI: a film strip of four photographic scenes (a LinkedIn headshot, a couple at golden hour, a 1970s film photo, a product shot of a teapot), each labelled with its lens or era and the prompt score going from 0 or 19 to 100" src="assets/banner-dark.jpg" width="1280">
 </picture>
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-d1fe17?style=flat-square&labelColor=0d0f12)](LICENSE)
@@ -16,13 +16,17 @@
 
 [Quickstart](#quickstart) · [How it works](#how-it-works) · [Examples](#examples) · [Install](#install) · [FAQ](#faq)
 
+<a href="https://uniqaiapp.github.io/no-plastic/"><img alt="Screen recording of the live checker at uniqaiapp.github.io/no-plastic: a prompt with perfect skin, 8k and masterpiece scores 0 out of 100, grade F, with each flagged word explained; then the example rewrite with 85 mm lens, window light and skin texture scores 100, grade A" src="assets/demo.gif" width="880"></a>
+
 </div>
 
 ▶ **[Try it in your browser](https://uniqaiapp.github.io/no-plastic/)**: paste a prompt, get a score and a rewrite skeleton. Nothing leaves your page.
 
 English · [Русский](README.ru.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Português (BR)](README.pt-BR.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-# no-plastic: fix plastic skin and fake-looking AI portraits
+# no-plastic: AI image prompt checker that fixes plastic skin in AI portraits
+
+no-plastic is a free, open-source AI image prompt checker and realistic skin prompt guide: it scores your prompt out of 100, flags the waxy-skin words, and gives you a fill-in photo brief. It runs in the browser, as a stdlib Python script, and as a Claude Code skill with Cursor and Codex adapters. MIT licence.
 
 AI portraits look fake for a short list of reasons: poreless skin, a mirror-symmetric face, light from nowhere, bokeh painted on, teal-and-orange grade, no grain. Each one is the model's default, and each has a sentence that overrides it. no-plastic is a Claude Code skill (with Cursor and Codex adapters) that rewrites your image prompt into a photographic brief with those sentences in it, writes edit prompts that change one thing and keep the person, and ships a zero-dependency linter that scores any prompt against the checklist. Written for Flux, Nano Banana, Midjourney and SDXL; the vocabulary is photography, so it carries to the next model too.
 

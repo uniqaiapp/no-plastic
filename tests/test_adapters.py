@@ -108,7 +108,7 @@ class TestAdapters(unittest.TestCase):
         meta = json.loads(read(".github/repo.json"))
         self.assertEqual(meta["name"], REPO)
         self.assertLessEqual(len(meta["topics"]), 20)
-        self.assertIn("utm_campaign=" + REPO, meta["homepage"])
+        self.assertEqual(meta["homepage"], "https://uniqaiapp.github.io/%s/" % REPO)
 
 
 class TestHygiene(unittest.TestCase):
@@ -161,7 +161,7 @@ class TestHygiene(unittest.TestCase):
             dirnames[:] = [d for d in dirnames if d not in SKIP_DIRS]
             for fn in filenames:
                 size = os.path.getsize(os.path.join(dirpath, fn))
-                self.assertLess(size, 200 * 1024, "%s is %d bytes" % (fn, size))
+                self.assertLess(size, (1024 if dirpath.endswith("assets") else 200) * 1024, "%s is %d bytes" % (fn, size))
 
 
 if __name__ == "__main__":
