@@ -190,7 +190,7 @@ HOME_ANSWER = ("To fix a prompt that makes plastic-looking images, cut buzzwords
                "the lens, one named light source, the skin or material texture and a short list of negatives. The checker scores your prompt out of 100 "
                "in your browser, lists the words to remove and gives a rewrite skeleton.")
 EXAMPLES_ANSWER = ("A good anti-plastic prompt names a lens, one light source, the skin or material texture and a short list of negatives, in a few sentences. "
-                   "Each pair below shows a real before prompt, its rewrite and both scores from the same rules the checker uses.")
+                   "Each pair below shows a typical before prompt, our rewrite and both scores from the same rules the checker uses.")
 CHECKLIST_ANSWER = ("An AI image looks fake when it is smoother, more even and more symmetrical than a photograph: pore-free skin, light from nowhere, identical eyes, a centred subject. "
                     "Each tell below pairs what you see with the one prompt line that adds the missing imperfection or physical limit.")
 MODELS_ANSWER = ("Write the same eight-field brief for every model, then change the delivery: full sentences for Flux and Nano Banana, short front-loaded prose plus --no for Midjourney, "
@@ -654,7 +654,7 @@ def home_page(examples):
         answer_sec("How do you fix an AI image prompt that looks plastic?", HOME_ANSWER),
         sec("What does the score mean?", grades + '<p class="ug-small">Each flagged word group also subtracts points: 8 for a serious one such as masterpiece or flawless skin, 3 for a mild one. The score tests the prompt, not the image.</p>', "score"),
         sec("What goes into a photographic brief?", fields + '<p class="ug-small">Edit instructions are scored on six other parts: one named change, an identity lock, a framing lock, no seams or halos, a realism clause and a scope limit.</p>', "brief"),
-        sec("Nine real before and after prompts", ex_list("", examples, tryit="") + '<p class="ug-small">Open any pair to copy the rewrite. Both scores are computed by the same checker that runs above.</p>', "examples"),
+        sec("Nine example prompts, before and after", ex_list("", examples, tryit="") + '<p class="ug-small">Open any pair to copy the rewrite. Both scores are computed by the same checker that runs above.</p>', "examples"),
         faq_html(FAQ),
         author_block(),
     ])
@@ -771,7 +771,7 @@ def intro_paras(intro):
 
 
 def checklist_page(examples):
-    intro, secs = parse_sections(read("references", "checklist.md"))
+    intro, secs = parse_sections(read("references", "checklist.md").replace("`scripts/lint_prompt.py` tests the prompt side", "The prompt checker tests the prompt side").replace("`scripts/lint_prompt.py` flags all of these.", "The prompt checker on the home page flags all of these."))
     ps = intro_paras(intro)
     body = [answer_sec("What makes an AI image look fake?", CHECKLIST_ANSWER)]
     jump = '<p class="np-jump">%s</p>' % " ".join('<a href="#%s">%s</a>' % (slugify(t), esc(t.replace("(remove them)", "").strip())) for t, _ in secs)
